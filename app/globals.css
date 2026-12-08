@@ -611,3 +611,26 @@ button:focus-visible, input:focus-visible, .advanced summary:focus-visible { out
 @media (min-width: 651px) {
   .lobby { max-width: min(100%, 960px); margin-inline: auto; }
 }
+.ink-review { grid-column: 1 / -1; margin: 4px 0; padding-left: 20px; }
+.ink-review li + li { margin-top: 7px; }
+
+.journey-home-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+.journey-meta { max-width: 960px; margin: 0 auto 14px; display: flex; justify-content: space-between; gap: 12px; color: var(--forest); font-size: 14px; font-weight: 650; }
+.journey-card { max-width: 720px; margin: 0 auto; padding: clamp(20px, 5vw, 48px); border: 1px solid var(--line); border-radius: 16px; background: var(--white); }
+.journey-card h2, .journey-card p { margin-bottom: 15px; }
+.journey-card li + li { margin-top: 8px; }
+.journey-invite, .journey-dialogue { padding: 18px; margin: 18px 0; border-left: 3px solid var(--forest); background: #f3e8e9; line-height: 1.8; }
+.journey-options { display: grid; gap: 8px; margin: 14px 0; }
+.journey-options > button { justify-content: flex-start; padding-inline: 14px; border: 1px solid #d8c7cc; text-align: left; }
+.journey-feedback:empty { display: none; }
+.journey-feedback { color: var(--forest); margin: 8px 0; }
+.journey-card details, .journey-options details { margin-top: 12px; }
+
+.wedding-world { container-type: inline-size; }
+.scene-sign { position: absolute; z-index: 1; transform: translate(-50%, -50%); pointer-events: none; text-align: center; padding: .45em .75em; background: #fff6e8; color: #50362d; border: 1px solid #a88359; border-radius: 4px; box-shadow: 0 3px 7px #3926194d; font-size: clamp(10px, 2cqi, 17px); line-height: 1.2; white-space: nowrap; }
+.scene-sign strong, .scene-sign small { display: block; }
+.scene-sign small { margin-top: .3em; font-size: .8em; }
+.entrance-sign { left: 81%; top: 58%; }
+.groom-sign { left: 28.6%; top: 46%; }
+.bride-sign { left: 71%; top: 46%; }
+.wedding-world .joystick { z-index: 2; }

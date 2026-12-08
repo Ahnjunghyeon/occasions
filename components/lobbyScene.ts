@@ -29,13 +29,18 @@ export function attachLobby(
   frame: HTMLDivElement,
   joystick: HTMLDivElement,
   knob: HTMLDivElement,
-  onArrivalChange: (arrived: boolean) => void,
+  onArrivalChange: (target: string | null) => void,
+  mode: "general" | "exterior" | "wedding" = "general",
 ) {
   const context = world.getContext('2d');
   if (!context) return;
   const scene = context;
   const background = new Image();
-  background.src = '/assets/reception-lobby.webp';
+  background.src = {
+    general: '/assets/reception-lobby.webp',
+    exterior: '/assets/wedding-entry.webp',
+    wedding: '/assets/wedding-desks.webp',
+  }[mode];
   const character = new Image();
   character.src = '/assets/maru-walk.webp';
   const narrow = matchMedia('(max-width: 650px)');
@@ -43,7 +48,22 @@ export function attachLobby(
   const heldKeys = new Set<string>();
   const events = new AbortController();
   const eventOptions = { signal: events.signal };
-  let arrived = false;
+  let arrived: string | null = null;
+  const floorTop = mode === 'exterior' ? 379 : 326;
+
+  function constrain(x: number, y: number): Position {
+    if (mode === 'general') return aislePosition(x, y);
+    return { x: Math.max(85, Math.min(725, x)), y: Math.max(floorTop, Math.min(516, y)) };
+  }
+
+  function arrivalTarget(): string | null {
+    if (mode === 'exterior') return player.y <= 386 && Math.abs(player.x - aisle.center) < 92 ? 'door' : null;
+    if (player.y >= 359) return null;
+    if (mode === 'general') return 'desk';
+    if (Math.abs(player.x - 232) < 85) return 'groom';
+    if (Math.abs(player.x - 575) < 85) return 'bride';
+    return null;
+  }
   let step = 0;
   let facing: 'front' | 'back' | 'left' | 'right' = 'front';
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -116,8 +136,10 @@ export function attachLobby(
       // Background and movement share the full 3:2 canvas at every screen width.
       scene.drawImage(background, 0, 0, lobbySize.width, lobbySize.height);
     }
-    roundedBox(343, 102, 124, 30, 5, '#fcf5eadd');
-    label('경조사 접수대', aisle.center, 122, 14, '#44322e');
+    if (mode === 'general') {
+      roundedBox(343, 102, 124, 30, 5, '#fcf5eadd');
+      label('경조사 접수대', aisle.center, 122, 14, '#44322e');
+    }
     drawCharacter();
     scene.restore();
   }
@@ -129,7 +151,7 @@ export function attachLobby(
   }
 
   function movePlayer(dx: number, dy: number) {
-    const { x, y } = aislePosition(player.x + dx, player.y + dy);
+    const { x, y } = constrain(player.x + dx, player.y + dy);
     const movedX = x - player.x;
     const movedY = y - player.y;
     const distance = Math.hypot(movedX, movedY);
@@ -141,7 +163,7 @@ export function attachLobby(
     }
     player.x = x;
     player.y = y;
-    const isNear = player.y < 359;
+    const isNear = arrivalTarget();
     if (arrived !== isNear) {
       arrived = isNear;
       onArrivalChange(arrived);
@@ -230,6 +252,11 @@ export function attachLobby(
     knob.style.transform = 'translate(' + gesture.x * radius + 'px,' + gesture.y * radius + 'px)';
   }, eventOptions);
   frame.addEventListener('pointerup', event => {
+    if (mode !== 'general' && event.pointerType === 'mouse' && event.button === 0) {
+      const bounds = world.getBoundingClientRect();
+      tapDestination = constrain((event.clientX - bounds.left) * world.width / bounds.width, (event.clientY - bounds.top) * world.height / bounds.height);
+      return;
+    }
     if (gesture?.pointer !== event.pointerId) return;
     const tapped = !gesture.dragged;
     releaseGesture();
@@ -237,7 +264,7 @@ export function attachLobby(
     const bounds = world.getBoundingClientRect();
     const x = (event.clientX - bounds.left) * world.width / bounds.width;
     const y = (event.clientY - bounds.top) * world.height / bounds.height;
-    tapDestination = aislePosition(x, y);
+    tapDestination = constrain(x, y);
   }, eventOptions);
   for (const type of ['pointercancel', 'lostpointercapture'] as const) {
     frame.addEventListener(type, event => {

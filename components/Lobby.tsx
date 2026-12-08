@@ -6,7 +6,9 @@ import { attachLobby, lobbySize } from './lobbyScene';
 import { occasionGroups, type Occasion, type OccasionKind } from './occasions';
 import { Icon, Modal, PrimaryButton, SecondaryButton, isOutside } from './PracticeUI';
 
-export function Lobby({ onHome, onChoose }: { onHome: () => void; onChoose: (occasion: Occasion) => void }) {
+type LobbyProps = { onHome: () => void; onChoose: (occasion: Occasion) => void };
+
+export function Lobby({ onHome, onChoose }: LobbyProps) {
   const selectTrigger = useRef<HTMLButtonElement>(null);
   const world = useRef<HTMLCanvasElement>(null);
   const frame = useRef<HTMLDivElement>(null);
@@ -22,8 +24,8 @@ export function Lobby({ onHome, onChoose }: { onHome: () => void; onChoose: (occ
   useEffect(() => {
     if (!world.current || !frame.current || !joystick.current || !knob.current) return;
     return attachLobby(world.current, frame.current, joystick.current, knob.current, near => {
-      setArrived(near);
-      setPickerOpen(near);
+      setArrived(Boolean(near));
+      setPickerOpen(Boolean(near));
       setKind(null);
       setOccasionName('');
     });
@@ -66,7 +68,7 @@ export function Lobby({ onHome, onChoose }: { onHome: () => void; onChoose: (occ
           ) : (
             <form className="occasion-form" onSubmit={event => {
               event.preventDefault();
-              if (occasion) onChoose({ ...occasion, liner: group.color });
+              if (occasion) onChoose?.({ ...occasion, liner: group.color });
             }}>
               <label htmlFor="occasion">어떤 자리인가요?</label>
               <Select.Root value={occasionName} onValueChange={setOccasionName} required>

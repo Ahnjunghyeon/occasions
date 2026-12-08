@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, FormEvent } from 'react';
 import { InkEditor, type Handwriting, type InkField } from './InkEditor';
+import { reviewInk } from './inkReview';
 import type { Occasion } from './occasions';
 import { Icon, Modal, PrimaryButton, SecondaryButton } from './PracticeUI';
 
 type HandwrittenFields = Partial<Record<InkField, Handwriting>>;
 type Phase = 'writing' | 'inserting' | 'folding' | 'sealed';
 
-export function EnvelopeEditor({ occasion, onBack }: { occasion: Occasion; onBack: () => void }) {
+export function EnvelopeEditor({ occasion, onBack, onContinue }: { occasion: Occasion; onBack: () => void; onContinue?: () => void }) {
   const [handwrite, setHandwrite] = useState(true);
   const [side, setSide] = useState<'front' | 'back'>('back');
   const [phase, setPhase] = useState<Phase>('writing');
@@ -22,6 +23,7 @@ export function EnvelopeEditor({ occasion, onBack }: { occasion: Occasion; onBac
   const title = useRef<HTMLHeadingElement>(null);
   const nameInput = useRef<HTMLInputElement>(null);
   const writing = phase === 'writing';
+  const review = phase === 'sealed' && handwrite && ink.name ? reviewInk(ink.name, ink.affiliation) : null;
   const ready = Boolean(handwrite ? ink.name : text.name.trim());
 
   useEffect(() => {
@@ -159,13 +161,26 @@ export function EnvelopeEditor({ occasion, onBack }: { occasion: Occasion; onBac
           )}
           {phase === 'sealed' && (
             <>
-              <div className="completion-score">
-                <span id="completion-score-label">완료 점수</span>
-                <strong aria-hidden="true">100<small> / 100점</small></strong>
-                <meter aria-labelledby="completion-score-label" min={0} max={100} value={100} />
-                <p>유형 선택 20점 · 이름 작성 50점 · 봉투 전달 30점</p>
-              </div>
-              <PrimaryButton onClick={onBack}>로비로 돌아가기</PrimaryButton>
+              {review && (
+                <>
+                  <div className="completion-score">
+                    <span id="completion-score-label">손글씨 배치 점수</span>
+                    <strong aria-hidden="true">{review.score}<small> / 100점</small></strong>
+                    <meter aria-labelledby="completion-score-label" min={0} max={100} value={review.score} />
+                    <ul className="ink-review">
+                      {review.checks.map(check => (
+                        <li key={check.label}>
+                          <strong>{check.label} · {check.passed ? '좋아요' : '다듬어보세요'}</strong>
+                          {!check.passed && <p>{check.tip}</p>}
+                        </li>
+                      ))}
+                    </ul>
+                    <p>글자는 읽지 않고, 연습 칸에서 획의 배치만 확인해요.</p>
+                  </div>
+                  <SecondaryButton onClick={() => setPhase('writing')}>이어서 고쳐 쓰기</SecondaryButton>
+                </>
+              )}
+              <PrimaryButton onClick={onContinue ?? onBack}>{onContinue ? '접수 이어가기' : '로비로 돌아가기'}</PrimaryButton>
             </>
           )}
         </div>
