@@ -37,7 +37,7 @@ export function attachLobby(
   const background = new Image();
   background.src = '/assets/reception-lobby.webp';
   const character = new Image();
-  character.src = '/assets/usagi-walk.webp';
+  character.src = '/assets/maru-walk.webp';
   const narrow = matchMedia('(max-width: 650px)');
   const player = { x: aisle.center, y: 474 };
   const heldKeys = new Set<string>();
