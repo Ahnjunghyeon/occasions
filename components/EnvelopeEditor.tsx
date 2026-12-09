@@ -130,7 +130,7 @@ export function EnvelopeEditor({ occasion, onBack, onContinue }: { occasion: Occ
           </div>
         </div>
         <div className="instructions">
-          <h2 ref={title} tabIndex={-1}>{phase === 'sealed' ? '봉투를 건넸어요' : writing ? '봉투 뒷면에 쓰기' : '봉투를 건네는 중'}</h2>
+          <h2 ref={title} tabIndex={-1}>{phase === 'sealed' ? '봉투 전달 미션 완료!' : writing ? '봉투 뒷면에 쓰기' : '봉투를 건네는 중'}</h2>
           {writing && (
             <form id="envelopeForm" onSubmit={submit} autoComplete="off">
               {handwrite ? (
@@ -161,24 +161,21 @@ export function EnvelopeEditor({ occasion, onBack, onContinue }: { occasion: Occ
           )}
           {phase === 'sealed' && (
             <>
-              {review && (
-                <>
-                  <div className="completion-score">
-                    <span id="completion-score-label">손글씨 배치 점수</span>
-                    <strong aria-hidden="true">{review.score}<small> / 100점</small></strong>
-                    <meter aria-labelledby="completion-score-label" min={0} max={100} value={review.score} />
-                    <ul className="ink-review">
-                      {review.checks.map(check => (
-                        <li key={check.label}>
-                          <strong>{check.label} · {check.passed ? '좋아요' : '다듬어보세요'}</strong>
-                          {!check.passed && <p>{check.tip}</p>}
-                        </li>
-                      ))}
-                    </ul>
-                    <p>글자는 읽지 않고, 연습 칸에서 획의 배치만 확인해요.</p>
-                  </div>
-                  <SecondaryButton onClick={() => setPhase('writing')}>이어서 고쳐 쓰기</SecondaryButton>
-                </>
+              <ul className="mission-checklist" aria-label="봉투 미션 결과">
+                <li><span aria-hidden="true">✓</span><strong>이름 작성 성공</strong></li>
+                {review?.map(({ label, tip }) => (
+                  <li key={label} data-tip={tip ? '' : undefined}>
+                    <span aria-hidden="true">{tip ? '↗' : '✓'}</span>
+                    <div>
+                      <strong>{label} {tip ? '· 다듬어보기' : '성공'}</strong>
+                      {tip && <p>{tip}</p>}
+                    </div>
+                  </li>
+                ))}
+                <li><span aria-hidden="true">✓</span><strong>봉투 건네기 성공</strong></li>
+              </ul>
+              {review?.some(check => check.tip) && (
+                <SecondaryButton onClick={() => setPhase('writing')}>이어서 고쳐 쓰기</SecondaryButton>
               )}
               <PrimaryButton onClick={onContinue ?? onBack}>{onContinue ? '접수 이어가기' : '로비로 돌아가기'}</PrimaryButton>
             </>

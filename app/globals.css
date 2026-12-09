@@ -466,20 +466,19 @@ input {
 }
 .occasion-select-item[data-highlighted] { outline: none; background: #e9efe4; }
 .occasion-select-item[data-state='checked'] { color: #274b34; font-weight: 700; }
-.completion-score {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 6px 10px;
+.mission-checklist {
+  list-style: none;
   margin: 12px 0 14px;
-  padding: 12px;
-  border: 1px solid #ddd4c5;
+  padding: 14px;
+  border: 1px solid #e5d7d2;
   border-radius: 10px;
-  background: #fff9ef;
-  color: #333f35;
+  background: #f6f0ed;
   font-size: 14px;
 }
-.completion-score meter, .completion-score p { grid-column: 1 / -1; width: 100%; }
-.completion-score p { margin: 2px 0 0; }
+.mission-checklist li { display: flex; align-items: start; gap: 9px; color: #355345; }
+.mission-checklist li + li { margin-top: 9px; }
+.mission-checklist li[data-tip] { color: #724251; }
+.mission-checklist p { margin: 3px 0 0; }
 
 /* Stationery-inspired surfaces and typography */
 :root {
@@ -582,8 +581,6 @@ button:focus-visible, input:focus-visible, .advanced summary:focus-visible { out
 .hand-slot { background: #f3e8e9; border-color: #cbb0b8; color: #622d40; }
 .hand-slot:hover { background: #ecdce1; }
 .writing-primary { background: var(--forest); border-color: var(--forest); color: white; }
-.completion-score { background: #f6f0ed; border-color: #e5d7d2; color: #542f3c; }
-.completion-score meter { accent-color: #803e53; }
 .modal { border-radius: 14px; padding: 22px; border-color: #ddcfc5; box-shadow: 0 18px 65px #25161b4a; }
 .modal::backdrop { background: #271d24a8; backdrop-filter: blur(3px); }
 .occasion-select-trigger { border-color: #bcaeb0; }
@@ -603,23 +600,16 @@ button:focus-visible, input:focus-visible, .advanced summary:focus-visible { out
   .modal[open] { animation: modal-rise 160ms ease-out; }
   @keyframes modal-rise { from { opacity: 0; transform: translateY(6px); } }
 }
-.completion-score meter { height: 8px; }
-.completion-score meter::-webkit-meter-bar { background: #e8dcdd; border: 0; border-radius: 6px; }
-.completion-score meter::-webkit-meter-optimum-value { background: #803e53; border-radius: 6px; }
-.completion-score meter::-moz-meter-bar { background: #803e53; border-radius: 6px; }
 .modal .occasion-choices { grid-template-columns: minmax(0, 1fr); margin-top: 14px; }
 @media (min-width: 651px) {
   .lobby { max-width: min(100%, 960px); margin-inline: auto; }
 }
-.ink-review { grid-column: 1 / -1; margin: 4px 0; padding-left: 20px; }
-.ink-review li + li { margin-top: 7px; }
 
-.journey-home-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
 .journey-meta { max-width: 960px; margin: 0 auto 14px; display: flex; justify-content: space-between; gap: 12px; color: var(--forest); font-size: 14px; font-weight: 650; }
 .journey-card { max-width: 720px; margin: 0 auto; padding: clamp(20px, 5vw, 48px); border: 1px solid var(--line); border-radius: 16px; background: var(--white); }
 .journey-card h2, .journey-card p { margin-bottom: 15px; }
 .journey-card li + li { margin-top: 8px; }
-.journey-invite, .journey-dialogue { padding: 18px; margin: 18px 0; border-left: 3px solid var(--forest); background: #f3e8e9; line-height: 1.8; }
+.journey-dialogue { padding: 18px; margin: 18px 0; border-left: 3px solid var(--forest); background: #f3e8e9; line-height: 1.8; }
 .journey-options { display: grid; gap: 8px; margin: 14px 0; }
 .journey-options > button { justify-content: flex-start; padding-inline: 14px; border: 1px solid #d8c7cc; text-align: left; }
 .journey-feedback:empty { display: none; }
@@ -634,3 +624,34 @@ button:focus-visible, input:focus-visible, .advanced summary:focus-visible { out
 .groom-sign { left: 28.6%; top: 46%; }
 .bride-sign { left: 71%; top: 46%; }
 .wedding-world .joystick { z-index: 2; }
+
+.wedding-invitation { width: min(100%, 540px); margin-inline: auto; }
+.invitation-paper {
+  position: relative;
+  padding: clamp(36px, 8vw, 66px) clamp(22px, 6vw, 54px);
+  text-align: center;
+  color: #4b302d;
+  background: linear-gradient(#fff7e6d9, #fff7e6d9), url('/assets/paper.webp') center / cover;
+  border: 1px solid #d7c09e;
+  box-shadow: 0 12px 36px #4c31201a;
+}
+.invitation-paper::before { content: ''; position: absolute; inset: 9px; border: 3px double #aa835e; pointer-events: none; }
+.invitation-kicker { margin: 0 0 25px; color: #795742; font-size: 12px; font-weight: 700; letter-spacing: .18em; }
+.invitation-paper h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(7px, 3vw, 21px);
+  margin: 0;
+  font-family: "Noto Serif KR", "Batang", serif;
+  font-size: clamp(25px, 6.7vw, 43px);
+  font-weight: 600;
+  letter-spacing: -.07em;
+}
+.invitation-paper h2 span { white-space: nowrap; }
+.invitation-amp { color: #956346; font-family: Georgia, serif; font-size: .7em; font-style: italic; }
+.invitation-message { margin: 23px 0; font-family: "Noto Serif KR", "Batang", serif; font-size: clamp(13px, 3.4vw, 15px); line-height: 2; }
+.invitation-details { border-top: 1px solid #cbb18f; padding-top: 18px; font-size: clamp(13px, 3.4vw, 15px); font-weight: 650; line-height: 1.7; }
+.invitation-details p { margin: 4px 0 0; }
+.invitation-context { margin: 18px 0; font-size: 14px; line-height: 1.65; }
+.invitation-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }

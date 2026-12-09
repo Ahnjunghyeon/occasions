@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { EnvelopeEditor } from './EnvelopeEditor';
+import { WeddingInvitation } from './WeddingInvitation';
 import { WeddingWalk } from './WeddingWalk';
 import { occasionGroups } from './occasions';
 import { PrimaryButton, SecondaryButton } from './PracticeUI';
@@ -47,15 +48,7 @@ export function WeddingJourney({ onHome }: { onHome: () => void }) {
   return (
     <div className="journey" ref={root}>
       <div className="journey-meta"><span>회사 동료 결혼식 · 혼자 방문</span><span>{stages.indexOf(stage) + 1} / {stages.length}</span></div>
-      {stage === 'invite' && (
-        <section className="journey-card">
-          <h2 tabIndex={-1}>청첩장을 확인해요</h2>
-          <p>회사 동료 한서윤 님의 결혼식에 혼자 초대받았어요. 예식 후 식사도 할 예정입니다.</p>
-          <div className="journey-invite">신랑 이도현 · 신부 한서윤<br />2층 라일락홀</div>
-          <PrimaryButton onClick={() => go('arrival')}>예식장으로 가기</PrimaryButton>
-          <SecondaryButton onClick={onHome}>처음으로</SecondaryButton>
-        </section>
-      )}
+      {stage === 'invite' && <WeddingInvitation onDepart={() => go('arrival')} onHome={onHome} />}
       {stage === 'arrival' && (
         <WeddingWalk key="exterior" mode="exterior" onBack={() => go('invite')} onTarget={() => go('lobby')} hint="" />
       )}

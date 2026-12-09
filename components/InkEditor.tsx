@@ -79,7 +79,7 @@ export function InkEditor({ field, initial, onSave, onClose }: InkEditorProps) {
 
   return (
     <Modal title={field === 'name' ? '이름 쓰기' : '소속 쓰기'} onClose={onClose}>
-      <p className="modal-help">위에서 아래로 세로로 써보세요.</p>
+      <p className="modal-help">위에서 아래로 세로로 써보세요. 두 줄을 쓸 때는 마지막 글자 높이를 비슷하게 맞춰보세요.</p>
       <canvas id="ink" ref={canvas} aria-label="세로 손글씨 입력칸" />
       <div className="ink-actions">
         <PrimaryButton onClick={save}>완료</PrimaryButton>
